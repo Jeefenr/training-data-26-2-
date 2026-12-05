@@ -1,12 +1,10 @@
-import java.util.AbstractMap;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * Виконує базові операції з Map, де ключем є сорт виноградної лози,
@@ -21,12 +19,6 @@ public class BasicDataOperationsUsingMap {
 
     private static final String VALUE_TO_SEARCH_AND_DELETE = "Шабо";
     private static final String VALUE_TO_ADD = "Колоніст";
-
-    /**
-     * Порівнює записи Map.Entry за значеннями - назвами виноробних господарств.
-     */
-    private static final Comparator<Map.Entry<GrapeVine, String>> CUSTOM_COMPARATOR =
-        Map.Entry.comparingByValue();
 
     private final TreeMap<GrapeVine, String> treeMap;
     private Hashtable<GrapeVine, String> hashtable;
@@ -127,15 +119,14 @@ public class BasicDataOperationsUsingMap {
     }
 
     /**
-     * Виводить пари ключ-значення TreeMap у природному порядку ключів.
+     * Виводить пари ключ-значення TreeMap у природному порядку ключів за допомогою Stream API.
      */
     private void printTreeMap() {
         System.out.println("\n=== Сорти виноградних лоз і виноробні господарства в TreeMap ===");
         long timeStart = System.nanoTime();
 
-        for (Map.Entry<GrapeVine, String> entry : treeMap.entrySet()) {
-            System.out.println("  " + entry.getKey() + " -> виноробне господарство: " + entry.getValue());
-        }
+        treeMap.entrySet().forEach(entry ->
+            System.out.println("  " + entry.getKey() + " -> виноробне господарство: " + entry.getValue()));
 
         PerformanceTracker.displayOperationTime(timeStart, "виведення пар ключ-значення в TreeMap");
     }
@@ -157,26 +148,20 @@ public class BasicDataOperationsUsingMap {
     }
 
     /**
-     * Шукає виноробне господарство у TreeMap бінарним пошуком за відсортованими значеннями.
+     * Шукає виноробне господарство у TreeMap перебором потоку пар.
      */
     void findByValueInTreeMap() {
         long timeStart = System.nanoTime();
-        List<Map.Entry<GrapeVine, String>> entries = new ArrayList<>(treeMap.entrySet());
-        Collections.sort(entries, CUSTOM_COMPARATOR);
+        var foundEntry = treeMap.entrySet().stream()
+            .filter(entry -> VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue()))
+            .findFirst();
 
-        Map.Entry<GrapeVine, String> searchEntry =
-            new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
-        int position = Collections.binarySearch(entries, searchEntry, CUSTOM_COMPARATOR);
-
-        PerformanceTracker.displayOperationTime(timeStart, "бінарний пошук за значенням в TreeMap");
-        if (position >= 0) {
-            Map.Entry<GrapeVine, String> foundEntry = entries.get(position);
-            System.out.println("Виноробне господарство '" + VALUE_TO_SEARCH_AND_DELETE
-                + "' знайдено. Сорт винограду: " + foundEntry.getKey());
-        } else {
-            System.out.println("Виноробне господарство '" + VALUE_TO_SEARCH_AND_DELETE
-                + "' відсутнє в TreeMap.");
-        }
+        PerformanceTracker.displayOperationTime(timeStart, "пошук за значенням в TreeMap");
+        foundEntry.ifPresentOrElse(
+            entry -> System.out.println("Виноробне господарство '" + VALUE_TO_SEARCH_AND_DELETE
+                + "' знайдено. Сорт винограду: " + entry.getKey()),
+            () -> System.out.println("Виноробне господарство '" + VALUE_TO_SEARCH_AND_DELETE
+                + "' відсутнє в TreeMap."));
     }
 
     /**
@@ -223,19 +208,15 @@ public class BasicDataOperationsUsingMap {
     }
 
     /**
-     * Видаляє з TreeMap усі записи з відповідною назвою виноробного господарства.
+     * Видаляє з TreeMap усі записи з відповідною назвою виноробного господарства за допомогою Stream API.
      */
     void removeByValueFromTreeMap() {
         long timeStart = System.nanoTime();
-        List<GrapeVine> keysToRemove = new ArrayList<>();
-        for (Map.Entry<GrapeVine, String> entry : treeMap.entrySet()) {
-            if (VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue())) {
-                keysToRemove.add(entry.getKey());
-            }
-        }
-        for (GrapeVine key : keysToRemove) {
-            treeMap.remove(key);
-        }
+        List<GrapeVine> keysToRemove = treeMap.entrySet().stream()
+            .filter(entry -> VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue()))
+            .map(Map.Entry::getKey)
+            .toList();
+        keysToRemove.forEach(treeMap::remove);
 
         PerformanceTracker.displayOperationTime(timeStart, "видалення за значенням з TreeMap");
         System.out.println("Видалено " + keysToRemove.size()
@@ -243,35 +224,33 @@ public class BasicDataOperationsUsingMap {
     }
 
     /**
-     * Виводить пари ключ-значення Hashtable.
+     * Виводить пари ключ-значення Hashtable за допомогою Stream API.
      */
     private void printHashtable() {
         System.out.println("\n=== Сорти виноградних лоз і виноробні господарства в Hashtable ===");
         long timeStart = System.nanoTime();
 
-        for (Map.Entry<GrapeVine, String> entry : hashtable.entrySet()) {
-            System.out.println("  " + entry.getKey() + " -> виноробне господарство: " + entry.getValue());
-        }
+        hashtable.entrySet().forEach(entry ->
+            System.out.println("  " + entry.getKey() + " -> виноробне господарство: " + entry.getValue()));
 
         PerformanceTracker.displayOperationTime(timeStart, "виведення пар ключ-значення в Hashtable");
     }
 
     /**
-     * Сортує ключі Hashtable через ArrayList і Collections.sort(), а потім
-     * відновлює таблицю у відсортованій послідовності вставлення.
+     * Сортує пари ключ-значення Hashtable за ключами за допомогою Stream API і Collectors.toMap().
      * Hashtable не гарантує порядок ітерації, тому порядок наступного виведення
      * може залишитися невпорядкованим.
      */
     private void sortHashtable() {
         long timeStart = System.nanoTime();
-        List<GrapeVine> sortedKeys = new ArrayList<>(hashtable.keySet());
-        Collections.sort(sortedKeys);
-
-        Hashtable<GrapeVine, String> sortedHashtable = new Hashtable<>();
-        for (GrapeVine key : sortedKeys) {
-            sortedHashtable.put(key, hashtable.get(key));
-        }
-        hashtable = sortedHashtable;
+        hashtable = hashtable.entrySet().stream()
+            .sorted(Map.Entry.comparingByKey())
+            .collect(Collectors.toMap(
+                Map.Entry::getKey,
+                Map.Entry::getValue,
+                (e1, e2) -> e1,
+                Hashtable::new
+            ));
 
         PerformanceTracker.displayOperationTime(timeStart, "сортування Hashtable за ключами");
     }
@@ -293,31 +272,24 @@ public class BasicDataOperationsUsingMap {
     }
 
     /**
-     * Шукає виноробне господарство у Hashtable бінарним пошуком
-     * за відсортованим списком значень.
+     * Шукає виноробне господарство у Hashtable перебором потоку пар.
      */
     void findByValueInHashtable() {
         long timeStart = System.nanoTime();
-        List<Map.Entry<GrapeVine, String>> entries = new ArrayList<>(hashtable.entrySet());
-        Collections.sort(entries, CUSTOM_COMPARATOR);
+        var foundEntry = hashtable.entrySet().stream()
+            .filter(entry -> VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue()))
+            .findFirst();
 
-        Map.Entry<GrapeVine, String> searchEntry =
-            new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
-        int position = Collections.binarySearch(entries, searchEntry, CUSTOM_COMPARATOR);
-
-        PerformanceTracker.displayOperationTime(timeStart, "бінарний пошук за значенням в Hashtable");
-        if (position >= 0) {
-            Map.Entry<GrapeVine, String> foundEntry = entries.get(position);
-            System.out.println("Виноробне господарство '" + VALUE_TO_SEARCH_AND_DELETE
-                + "' знайдено. Сорт винограду: " + foundEntry.getKey());
-        } else {
-            System.out.println("Виноробне господарство '" + VALUE_TO_SEARCH_AND_DELETE
-                + "' відсутнє в Hashtable.");
-        }
+        PerformanceTracker.displayOperationTime(timeStart, "пошук за значенням в Hashtable");
+        foundEntry.ifPresentOrElse(
+            entry -> System.out.println("Виноробне господарство '" + VALUE_TO_SEARCH_AND_DELETE
+                + "' знайдено. Сорт винограду: " + entry.getKey()),
+            () -> System.out.println("Виноробне господарство '" + VALUE_TO_SEARCH_AND_DELETE
+                + "' відсутнє в Hashtable."));
     }
 
     /**
-     * Визначає мінімальний і максимальний ключі Hashtable повним переглядом.
+     * Визначає мінімальний і максимальний ключі Hashtable за допомогою Stream API.
      */
     void findMinMaxKeyInHashtable() {
         if (hashtable.isEmpty()) {
@@ -326,8 +298,8 @@ public class BasicDataOperationsUsingMap {
         }
 
         long timeStart = System.nanoTime();
-        GrapeVine minKey = Collections.min(hashtable.keySet());
-        GrapeVine maxKey = Collections.max(hashtable.keySet());
+        GrapeVine minKey = hashtable.keySet().stream().min(GrapeVine::compareTo).orElseThrow();
+        GrapeVine maxKey = hashtable.keySet().stream().max(GrapeVine::compareTo).orElseThrow();
         PerformanceTracker.displayOperationTime(timeStart, "визначення найменшого й найбільшого ключа в Hashtable");
         System.out.println("Найменший ключ: " + minKey + ", найбільший ключ: " + maxKey);
     }
@@ -360,19 +332,15 @@ public class BasicDataOperationsUsingMap {
     }
 
     /**
-     * Видаляє з Hashtable усі записи з відповідною назвою виноробного господарства.
+     * Видаляє з Hashtable усі записи з відповідною назвою виноробного господарства за допомогою Stream API.
      */
     void removeByValueFromHashtable() {
         long timeStart = System.nanoTime();
-        List<GrapeVine> keysToRemove = new ArrayList<>();
-        for (Map.Entry<GrapeVine, String> entry : hashtable.entrySet()) {
-            if (VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue())) {
-                keysToRemove.add(entry.getKey());
-            }
-        }
-        for (GrapeVine key : keysToRemove) {
-            hashtable.remove(key);
-        }
+        List<GrapeVine> keysToRemove = hashtable.entrySet().stream()
+            .filter(entry -> VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue()))
+            .map(Map.Entry::getKey)
+            .toList();
+        keysToRemove.forEach(hashtable::remove);
 
         PerformanceTracker.displayOperationTime(timeStart, "видалення за значенням з Hashtable");
         System.out.println("Видалено " + keysToRemove.size()

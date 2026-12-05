@@ -3,6 +3,8 @@ import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 /**
  * Клас DataFileHandler управляє роботою з файлами даних Long.
@@ -10,44 +12,41 @@ import java.io.IOException;
 public class DataFileHandler {
     /**
      * Завантажує масив об'єктів Long з файлу.
-     * 
+     *
      * @param filePath Шлях до файлу з даними.
      * @return Масив об'єктів Long.
      */
     public static Long[] loadArrayFromFile(String filePath) {
-        Long[] temporaryArray = new Long[1000];
-        int currentIndex = 0;
-
         try (BufferedReader fileReader = new BufferedReader(new FileReader(filePath))) {
-            String currentLine;
-            while ((currentLine = fileReader.readLine()) != null) {
-                // Видаляємо можливі невидимі символи та BOM
-                currentLine = currentLine.trim().replaceAll("^\\uFEFF", "");
-                if (!currentLine.isEmpty()) {
-                    Long parsedValue = Long.valueOf(currentLine);
-                    temporaryArray[currentIndex++] = parsedValue;
-                }
-            }
+            return fileReader.lines()
+                    // Видаляємо можливі невидимі символи та BOM
+                    .map(currentLine -> currentLine.trim().replaceAll("^\\uFEFF", ""))
+                    // Пропускаємо порожні рядки
+                    .filter(currentLine -> !currentLine.isEmpty())
+                    // Перетворюємо рядок на значення Long
+                    .map(Long::valueOf)
+                    // Збираємо елементи потоку в масив
+                    .toArray(Long[]::new);
         } catch (IOException ioException) {
             throw new java.io.UncheckedIOException("Не вдалося прочитати " + filePath, ioException);
         }
-
-        Long[] resultArray = new Long[currentIndex];
-        System.arraycopy(temporaryArray, 0, resultArray, 0, currentIndex);
-
-        return resultArray;
     }
 
     /**
      * Зберігає масив об'єктів Long у файл.
-     * 
+     *
      * @param valueArray Масив об'єктів Long.
      * @param filePath Шлях до файлу для збереження.
      */
     public static void writeArrayToFile(Long[] valueArray, String filePath) {
         try (BufferedWriter fileWriter = new BufferedWriter(new FileWriter(filePath))) {
-            for (Long valueElement : valueArray) {
-                fileWriter.write(valueElement.toString());
+            // Перетворюємо кожне значення на рядок і з'єднуємо рядки розділювачем
+            String content = Arrays.stream(valueArray)
+                    .map(String::valueOf)
+                    .collect(Collectors.joining(System.lineSeparator()));
+            fileWriter.write(content);
+            // Для порожнього масиву файл лишається порожнім
+            if (valueArray.length > 0) {
                 fileWriter.newLine();
             }
         } catch (IOException ioException) {

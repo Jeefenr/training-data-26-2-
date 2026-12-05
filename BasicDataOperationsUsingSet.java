@@ -1,5 +1,4 @@
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -42,20 +41,22 @@ public class BasicDataOperationsUsingSet {
         analyzeDuplicates();
 
         // зберігаємо до файлу відсортовані унікальні значення з LinkedHashSet (без повторів)
-        Long[] sortedSetValues = valueSet.toArray(new Long[0]);
-        Arrays.sort(sortedSetValues);
+        Long[] sortedSetValues = valueSet.stream()
+                .sorted()
+                .toArray(Long[]::new);
         DataFileHandler.writeArrayToFile(sortedSetValues, BasicDataOperations.SORTED_FILE_PREFIX + ".set.data");
     }
 
     /**
-     * Здійснює пошук конкретного значення в множині Long.
+     * Здійснює пошук конкретного значення в множині Long за допомогою Stream API.
      */
     private void findInSet() {
         // назву операції будуємо до заміру, щоб склеювання рядка не потрапило у вимір
         String operationName = "пошук елемента '" + valueToSearch + "' в LinkedHashSet<Long>";
         long timeStart = System.nanoTime();
 
-        boolean elementExists = this.valueSet.contains(valueToSearch);
+        boolean elementExists = this.valueSet.stream()
+                .anyMatch(value -> value.equals(valueToSearch));
 
         PerformanceTracker.displayOperationTime(timeStart, operationName);
 
@@ -67,7 +68,7 @@ public class BasicDataOperationsUsingSet {
     }
 
     /**
-     * Визначає найменше та найбільше значення в множині Long.
+     * Визначає найменше та найбільше значення в множині Long за допомогою Stream API.
      */
     private void locateMinMaxInSet() {
         if (valueSet == null || valueSet.isEmpty()) {
@@ -77,8 +78,12 @@ public class BasicDataOperationsUsingSet {
 
         long timeStart = System.nanoTime();
 
-        Long minValue = Collections.min(valueSet);
-        Long maxValue = Collections.max(valueSet);
+        Long minValue = valueSet.stream()
+                .min(Long::compareTo)
+                .orElseThrow();
+        Long maxValue = valueSet.stream()
+                .max(Long::compareTo)
+                .orElseThrow();
 
         PerformanceTracker.displayOperationTime(timeStart, "визначення мiнiмального i максимального значення в LinkedHashSet<Long>");
 

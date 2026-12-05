@@ -1,6 +1,5 @@
 import java.util.ArrayDeque;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Queue;
 
 /**
@@ -40,8 +39,9 @@ public class BasicDataOperationsUsingQueue {
         locateMinMaxInQueue();
 
         // зберігаємо до файлу відсортовані значення з ArrayDeque (з повторами)
-        Long[] sortedQueueValues = valueQueue.toArray(new Long[0]);
-        Arrays.sort(sortedQueueValues);
+        Long[] sortedQueueValues = valueQueue.stream()
+                .sorted()
+                .toArray(Long[]::new);
         DataFileHandler.writeArrayToFile(sortedQueueValues, BasicDataOperations.SORTED_FILE_PREFIX + ".queue.data");
 
         // Вилучення виконуємо після пошуку і запису файлу, щоб вони працювали з повним складом черги.
@@ -49,14 +49,15 @@ public class BasicDataOperationsUsingQueue {
     }
 
     /**
-     * Здійснює пошук конкретного значення в черзі Long.
+     * Здійснює пошук конкретного значення в черзі Long за допомогою Stream API.
      */
     private void findInQueue() {
         // назву операції будуємо до заміру, щоб склеювання рядка не потрапило у вимір
         String operationName = "пошук елемента '" + valueToSearch + "' в ArrayDeque<Long>";
         long timeStart = System.nanoTime();
 
-        boolean elementExists = this.valueQueue.contains(valueToSearch);
+        boolean elementExists = this.valueQueue.stream()
+                .anyMatch(value -> value.equals(valueToSearch));
 
         PerformanceTracker.displayOperationTime(timeStart, operationName);
 
@@ -68,7 +69,7 @@ public class BasicDataOperationsUsingQueue {
     }
 
     /**
-     * Визначає найменше та найбільше значення в черзі Long.
+     * Визначає найменше та найбільше значення в черзі Long за допомогою Stream API.
      */
     private void locateMinMaxInQueue() {
         if (valueQueue == null || valueQueue.isEmpty()) {
@@ -78,8 +79,12 @@ public class BasicDataOperationsUsingQueue {
 
         long timeStart = System.nanoTime();
 
-        Long minValue = Collections.min(valueQueue);
-        Long maxValue = Collections.max(valueQueue);
+        Long minValue = valueQueue.stream()
+                .min(Long::compareTo)
+                .orElseThrow();
+        Long maxValue = valueQueue.stream()
+                .max(Long::compareTo)
+                .orElseThrow();
 
         PerformanceTracker.displayOperationTime(timeStart, "визначення мiнiмального i максимального значення в ArrayDeque<Long>");
 
