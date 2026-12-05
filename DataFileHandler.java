@@ -10,12 +10,12 @@ import java.io.IOException;
 public class DataFileHandler {
     /**
      * Завантажує масив об'єктів Long з файлу.
-     * 
+     *
      * @param filePath Шлях до файлу з даними.
      * @return Масив об'єктів Long.
      */
     public static Long[] loadArrayFromFile(String filePath) {
-        Long[] temporaryArray = new Long[1000];
+        Long[] temporaryArray = new Long[100000];
         int currentIndex = 0;
 
         try (BufferedReader fileReader = new BufferedReader(new FileReader(filePath))) {
@@ -40,7 +40,7 @@ public class DataFileHandler {
 
     /**
      * Зберігає масив об'єктів Long у файл.
-     * 
+     *
      * @param valueArray Масив об'єктів Long.
      * @param filePath Шлях до файлу для збереження.
      */

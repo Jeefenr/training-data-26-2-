@@ -1,23 +1,10 @@
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Vector;
 
-/**
- * Клас BasicDataOperationsUsingList реалізує операції з колекціями типу Vector для даних Long.
- * 
- * <p>Методи класу:</p>
- * <ul>
- *   <li>{@link #executeDataOperations(Long)} - Виконує комплекс операцій з даними.</li>
- *   <li>{@link #performArraySorting()} - Упорядковує масив елементів Long.</li>
- *   <li>{@link #findInArray()} - Здійснює пошук елемента в масиві Long.</li>
- *   <li>{@link #locateMinMaxInArray()} - Визначає найменше і найбільше значення в масиві.</li>
- *   <li>{@link #sortList()} - Сортує колекцію List з Long.</li>
- *   <li>{@link #findInList()} - Пошук конкретного значення в списку.</li>
- *   <li>{@link #locateMinMaxInList()} - Пошук мінімального і максимального значення в списку.</li>
- * </ul>
- */
 public class BasicDataOperationsUsingList {
     private boolean listSorted = false;
     private boolean arraySorted = false;
@@ -25,39 +12,25 @@ public class BasicDataOperationsUsingList {
     private Long[] valueArray;
     private List<Long> valueList;
 
-    /**
-     * Конструктор, який iнiцiалiзує об'єкт з готовими даними.
-     * 
-     * @param valueToSearch Значення для пошуку
-     * @param valueArray Масив Long
-     */
     BasicDataOperationsUsingList(Long valueToSearch, Long[] valueArray) {
         this.valueToSearch = valueToSearch;
         this.valueArray = valueArray.clone();
         this.valueList = new Vector<>(Arrays.asList(valueArray));
     }
-    
-    /**
-     * Виконує комплексні операції з структурами даних.
-     * 
-     * Метод завантажує масив і список об'єктів Long, 
-     * здійснює сортування та пошукові операції.
-     */
+
     public void executeDataOperations(Long threshold) {
-        // спочатку працюємо з колекцією List
         System.out.println("List: до сортування");
         analyzeCondition(valueList, listSorted, threshold);
         findInList();
         locateMinMaxInList();
-        
+
         sortList();
         System.out.println("List: після сортування");
         analyzeCondition(valueList, listSorted, threshold);
-        
+
         findInList();
         locateMinMaxInList();
 
-        // потім обробляємо масив чисел
         System.out.println("Масив: до сортування");
         analyzeCondition(valueArray, arraySorted, threshold);
         findInArray();
@@ -66,32 +39,21 @@ public class BasicDataOperationsUsingList {
         performArraySorting();
         System.out.println("Масив: після сортування");
         analyzeCondition(valueArray, arraySorted, threshold);
-        
+
         findInArray();
         locateMinMaxInArray();
 
-        // зберігаємо до окремого файлу відсортований вміст Vector
         DataFileHandler.writeArrayToFile(valueList.toArray(new Long[0]), BasicDataOperations.SORTED_FILE_PREFIX + ".list.data");
     }
 
-    /**
-     * Упорядковує масив об'єктів Long за зростанням.
-     * Фіксує та виводить тривалість операції сортування в наносекундах.
-     */
     void performArraySorting() {
         long timeStart = System.nanoTime();
-
         Arrays.sort(valueArray);
         arraySorted = true;
-
         PerformanceTracker.displayOperationTime(timeStart, "сортування масиву Long[]");
     }
 
-    /**
-     * Здійснює пошук конкретного значення в масиві Long.
-     */
     void findInArray() {
-        // назву операції будуємо до заміру, щоб склеювання рядка не потрапило у вимір
         String operationName = "пошук елемента '" + valueToSearch + "' в масивi Long[], " + (arraySorted ? "після сортування" : "до сортування");
         long timeStart = System.nanoTime();
 
@@ -116,16 +78,12 @@ public class BasicDataOperationsUsingList {
         }
     }
 
-    /**
-     * Визначає найменше та найбільше значення в масиві Long.
-     */
     void locateMinMaxInArray() {
         if (valueArray == null || valueArray.length == 0) {
             System.out.println("Масив є пустим або не ініціалізованим.");
             return;
         }
 
-        // назву операції будуємо до заміру, щоб склеювання рядка не потрапило у вимір
         String operationName = "визначення мiнiмального i максимального значення в масивi Long[], " + (arraySorted ? "після сортування" : "до сортування");
         long timeStart = System.nanoTime();
 
@@ -133,7 +91,6 @@ public class BasicDataOperationsUsingList {
         Long maxValue = valueArray[0];
 
         if (arraySorted) {
-            // у відсортованому масиві граничні значення лежать на його кінцях
             maxValue = valueArray[valueArray.length - 1];
         } else {
             for (Long currentValue : valueArray) {
@@ -152,11 +109,7 @@ public class BasicDataOperationsUsingList {
         System.out.println("Найбільше значення в масивi: " + maxValue);
     }
 
-    /**
-     * Шукає конкретне значення в колекції Vector.
-     */
     void findInList() {
-        // назву операції будуємо до заміру, щоб склеювання рядка не потрапило у вимір
         String operationName = "пошук елемента '" + valueToSearch + "' в Vector<Long>, " + (listSorted ? "після сортування" : "до сортування");
         long timeStart = System.nanoTime();
 
@@ -183,16 +136,12 @@ public class BasicDataOperationsUsingList {
         }
     }
 
-    /**
-     * Визначає найменше і найбільше значення в колекції Vector.
-     */
     void locateMinMaxInList() {
         if (valueList == null || valueList.isEmpty()) {
             System.out.println("Колекція Vector є пустою або не ініціалізованою.");
             return;
         }
 
-        // назву операції будуємо до заміру, щоб склеювання рядка не потрапило у вимір
         String operationName = "визначення мiнiмального i максимального значення в Vector<Long>, " + (listSorted ? "після сортування" : "до сортування");
         long timeStart = System.nanoTime();
 
@@ -200,7 +149,6 @@ public class BasicDataOperationsUsingList {
         Long maxValue;
 
         if (listSorted) {
-            // у відсортованому списку граничні значення лежать на його кінцях
             minValue = valueList.get(0);
             maxValue = valueList.get(valueList.size() - 1);
         } else {
@@ -214,88 +162,106 @@ public class BasicDataOperationsUsingList {
         System.out.println("Найбільше значення в List: " + maxValue);
     }
 
-    /**
-     * Упорядковує колекцію List з об'єктами Long за зростанням.
-     * Відстежує та виводить час виконання операції сортування.
-     */
     void sortList() {
         long timeStart = System.nanoTime();
-
         Collections.sort(valueList);
         listSorted = true;
-
         PerformanceTracker.displayOperationTime(timeStart, "сортування Vector<Long>");
     }
 
     // BEGIN CONDITION
-    /** вибірка даних; sorted=true лише для даних, упорядкованих за зростанням. */
     public int analyzeCondition(Long[] values, boolean sorted, Long threshold) {
         if (threshold == null) throw new IllegalArgumentException("Поріг не задано");
         String conditionDescription = "значення > " + threshold;
         String phase = sorted ? "після сортування" : "до сортування";
         System.out.println("Масив: вибірка даних " + phase + ". Умова: " + conditionDescription);
-        // назву операції будуємо до заміру, щоб склеювання рядка не потрапило у вимір
         String operationName = "вибірка даних: масив Long[], " + phase + ", умова: " + conditionDescription;
         long timeStart = System.nanoTime();
-        Long[] matches = new Long[values.length];
+        Long[] matches;
         int count = 0;
         int inspected = 0;
+        boolean usedBinarySearch = false;
         if (!sorted) {
-            // Невпорядковані дані: перевіряємо кожне входження.
+            Long[] temp = new Long[values.length];
             for (Long value : values) {
                 inspected++;
-                if (value > threshold) matches[count++] = value;
+                if (value > threshold) temp[count++] = value;
             }
+            matches = Arrays.copyOf(temp, count);
         } else {
-            // Упорядковані за зростанням дані: обходимо від кінця і зупиняємося при value <= threshold.
-            for (int i = values.length - 1; i >= 0; i--) {
-                Long value = values[i];
-                inspected++;
-                if (value <= threshold) break;
-                matches[count++] = value;
+            int index = Arrays.binarySearch(values, threshold);
+            if (index >= 0) {
+                while (index < values.length && values[index].compareTo(threshold) == 0) index++;
+                matches = Arrays.copyOfRange(values, index, values.length);
+                count = matches.length;
+                usedBinarySearch = true;
+            } else {
+                Long[] temp = new Long[values.length];
+                for (int i = values.length - 1; i >= 0; i--) {
+                    Long value = values[i];
+                    inspected++;
+                    if (value <= threshold) break;
+                    temp[count++] = value;
+                }
+                matches = Arrays.copyOf(temp, count);
             }
         }
         PerformanceTracker.displayOperationTime(timeStart, operationName);
-        // Друк результатів не входить у виміряний час пошуку.
-        System.out.println("Переглянуто елементів: " + inspected);
-        for (int i = 0; i < count; i++) System.out.println(matches[i]);
+        if (usedBinarySearch) {
+            System.out.println("Межі вибірки знайдено методом Arrays.binarySearch()");
+        } else {
+            System.out.println("Переглянуто елементів: " + inspected);
+        }
         System.out.println("У масиві знайдено " + count + " входжень (повтори враховано). Умова: " + conditionDescription + ".");
+        DataFileHandler.writeArrayToFile(matches,
+                BasicDataOperations.SELECTION_FILE_PREFIX + ".array." + (sorted ? "after" : "before") + ".data");
         return count;
     }
 
-    /** вибірка даних; sorted=true лише для даних, упорядкованих за зростанням. */
     public int analyzeCondition(List<Long> values, boolean sorted, Long threshold) {
         if (threshold == null) throw new IllegalArgumentException("Поріг не задано");
         String conditionDescription = "значення > " + threshold;
         String phase = sorted ? "після сортування" : "до сортування";
         System.out.println("List: вибірка даних " + phase + ". Умова: " + conditionDescription);
-        // назву операції будуємо до заміру, щоб склеювання рядка не потрапило у вимір
         String operationName = "вибірка даних: Vector<Long>, " + phase + ", умова: " + conditionDescription;
         long timeStart = System.nanoTime();
-        Long[] matches = new Long[values.size()];
+        List<Long> matches = new ArrayList<>();
         int count = 0;
         int inspected = 0;
+        boolean usedBinarySearch = false;
         if (!sorted) {
-            // Невпорядковані дані: перевіряємо кожне входження.
             for (Long value : values) {
                 inspected++;
-                if (value > threshold) matches[count++] = value;
+                if (value > threshold) matches.add(value);
             }
+            count = matches.size();
         } else {
-            // Упорядковані за зростанням дані: обходимо від кінця через ListIterator і зупиняємося при value <= threshold.
-            ListIterator<Long> cursor = values.listIterator(values.size());
-            while (cursor.hasPrevious()) {
-                Long value = cursor.previous();
-                inspected++;
-                if (value <= threshold) break;
-                matches[count++] = value;
+            int index = Collections.binarySearch(values, threshold);
+            if (index >= 0) {
+                while (index < values.size() && values.get(index).compareTo(threshold) == 0) index++;
+                matches = new ArrayList<>(values.subList(index, values.size()));
+                count = matches.size();
+                usedBinarySearch = true;
+            } else {
+                ListIterator<Long> cursor = values.listIterator(values.size());
+                while (cursor.hasPrevious()) {
+                    Long value = cursor.previous();
+                    inspected++;
+                    if (value <= threshold) break;
+                    matches.add(value);
+                }
+                count = matches.size();
             }
         }
         PerformanceTracker.displayOperationTime(timeStart, operationName);
-        // Друк результатів не входить у виміряний час пошуку.
-        System.out.println("Переглянуто елементів: " + inspected);
-        for (int i = 0; i < count; i++) System.out.println(matches[i]);
+        if (usedBinarySearch) {
+            System.out.println("Межі вибірки знайдено методом Collections.binarySearch()");
+        } else {
+            System.out.println("Переглянуто елементів: " + inspected);
+        }
         System.out.println("У List знайдено " + count + " входжень (повтори враховано). Умова: " + conditionDescription + ".");
+        DataFileHandler.writeArrayToFile(matches.toArray(new Long[0]),
+                BasicDataOperations.SELECTION_FILE_PREFIX + ".list." + (sorted ? "after" : "before") + ".data");
         return count;
     }
     // END CONDITION
